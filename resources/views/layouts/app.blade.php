@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex">
+    {{-- Left Sidebar --}}
+    <aside class="w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0 min-h-screen">
+        <div class="px-6 py-5 border-b border-slate-800">
+            <div class="font-bold text-lg text-white tracking-wide">Hotel PMS</div>
+            <div class="text-xs text-slate-400 mt-0.5">Front Desk & Operations</div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1.5 text-sm">
+            <div class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Main Menu
+            </div>
+
+            <a href="{{ route('rooms.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('rooms.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                <span>Rooms Overview</span>
+            </a>
+
+            <a href="{{ route('bookings.index') }}#create-booking"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-slate-800 hover:text-white">
+                <span>+ New Booking</span>
+            </a>
+
+            <a href="{{ route('bookings.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('bookings.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                <span>View Bookings & Billing</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+            Logged in as Front Desk
+        </div>
+    </aside>
+
+    {{-- Main Content Area --}}
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between">
+            <div class="text-sm text-slate-500">
+                Hotel Management System / <span class="text-slate-800 font-medium capitalize">{{ request()->segment(1) ?? 'Rooms' }}</span>
+            </div>
+            <div class="text-xs text-slate-500">
+                {{ now()->format('D, d M Y') }}
+            </div>
+        </header>
+
+        <main class="flex-1 p-8 max-w-6xl w-full">
+            @if (session('success'))
+                <div class="mb-5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 px-4 py-3 text-sm">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="mb-5 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 px-4 py-3 text-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mb-5 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 px-4 py-3 text-sm">
+                    <ul class="list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+    </div>
+</body>
+</html>
