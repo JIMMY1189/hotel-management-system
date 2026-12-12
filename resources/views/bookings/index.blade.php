@@ -5,7 +5,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Create Booking Form --}}
-        <div class="bg-white p-5 rounded-lg shadow h-fit">
+        <div id="create-booking" class="bg-white p-5 rounded-lg shadow border border-slate-200 h-fit">
             <h2 class="text-lg font-semibold mb-4">Create Booking</h2>
             <form action="{{ route('bookings.store') }}" method="POST" class="space-y-4 text-sm">
                 @csrf
@@ -53,7 +53,7 @@
         {{-- Bookings List --}}
         <div class="lg:col-span-2 space-y-4">
             @forelse ($bookings as $booking)
-                <div class="bg-white p-5 rounded-lg shadow text-sm space-y-3">
+                <div class="bg-white p-5 rounded-lg shadow border border-slate-200 text-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                         <div>
                             <div class="font-bold text-base">
@@ -129,7 +129,7 @@
                     @endif
                 </div>
             @empty
-                <div class="bg-white p-6 rounded-lg shadow text-center text-slate-500">
+                <div class="bg-white p-6 rounded-lg shadow border border-slate-200 text-center text-slate-500">
                     No bookings yet.
                 </div>
             @endforelse

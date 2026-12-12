@@ -24,6 +24,11 @@
                 <span>Rooms Overview</span>
             </a>
 
+            <a href="{{ route('guests.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('guests.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                <span>Guests</span>
+            </a>
+
             <a href="{{ route('bookings.index') }}#create-booking"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-slate-800 hover:text-white">
                 <span>+ New Booking</span>

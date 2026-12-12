@@ -16,6 +16,7 @@
                     <th class="p-3.5">Base Price / Night</th>
                     <th class="p-3.5">Max Guests</th>
                     <th class="p-3.5">Status</th>
+                    <th class="p-3.5">Housekeeping</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
@@ -39,10 +40,23 @@
                                 {{ $room->status }}
                             </span>
                         </td>
+                        <td class="p-3.5">
+                            @if ($room->status === 'cleaning')
+                                <form action="{{ route('rooms.available', $room) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-medium">
+                                        Mark Available
+                                    </button>
+                                </form>
+                            @else
+                                <span class="text-xs text-slate-400">—</span>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="p-6 text-center text-slate-500">No rooms found.</td>
+                        <td colspan="7" class="p-6 text-center text-slate-500">No rooms found.</td>
                     </tr>
                 @endforelse
             </tbody>
