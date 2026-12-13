@@ -27,7 +27,7 @@
 
             {{-- All authenticated staff can view Rooms Overview --}}
             <a href="{{ route('rooms.index') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('rooms.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('rooms.index') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
                 <span>Rooms Overview</span>
             </a>
 
@@ -46,6 +46,23 @@
                 <a href="{{ route('bookings.index') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('bookings.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
                     <span>View Bookings & Billing</span>
+                </a>
+            @endif
+
+            {{-- Admin only menus --}}
+            @if ($role === 'admin')
+                <div class="pt-3 mt-3 border-t border-slate-800 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Administration
+                </div>
+
+                <a href="{{ route('staff.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('staff.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>Staff</span>
+                </a>
+
+                <a href="{{ route('admin.rooms.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.rooms.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>Room Setup</span>
                 </a>
             @endif
         </nav>

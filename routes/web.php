@@ -4,6 +4,8 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\RoomManagementController;
+use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,6 +35,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/bookings/{booking}/check-in', [BookingController::class, 'checkIn'])->name('bookings.checkin');
         Route::post('/bookings/{booking}/check-out', [BookingController::class, 'checkOut'])->name('bookings.checkout');
         Route::patch('/invoices/{invoice}/pay', [BookingController::class, 'payInvoice'])->name('invoices.pay');
+    });
+
+    // Admin only: Staff & Room Types / Rooms Management
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+        Route::patch('/staff/{user}/role', [StaffController::class, 'updateRole'])->name('staff.role');
+
+        Route::get('/admin/rooms', [RoomManagementController::class, 'index'])->name('admin.rooms.index');
+        Route::post('/admin/room-types', [RoomManagementController::class, 'storeRoomType'])->name('admin.room-types.store');
+        Route::patch('/admin/room-types/{roomType}', [RoomManagementController::class, 'updateRoomTypePrice'])->name('admin.room-types.update');
+        Route::post('/admin/rooms', [RoomManagementController::class, 'storeRoom'])->name('admin.rooms.store');
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

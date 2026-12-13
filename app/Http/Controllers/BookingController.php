@@ -39,10 +39,13 @@ class BookingController extends Controller
             'check_out_date' => ['required', 'date', 'after:check_in_date'],
         ]);
 
+        $checkIn = Carbon::parse($validated['check_in_date'])->toDateString();
+        $checkOut = Carbon::parse($validated['check_out_date'])->toDateString();
+
         $hasOverlap = Booking::where('room_id', $validated['room_id'])
             ->whereIn('status', ['reserved', 'checked_in'])
-            ->where('check_in_date', '<', $validated['check_out_date'])
-            ->where('check_out_date', '>', $validated['check_in_date'])
+            ->where('check_in_date', '<', $checkOut)
+            ->where('check_out_date', '>', $checkIn)
             ->exists();
 
         if ($hasOverlap) {
@@ -54,24 +57,26 @@ class BookingController extends Controller
 
             return back()
                 ->withInput()
+                ->with('error', 'ရွေးထားသော ရက်အတွင်း ဤအခန်း booking ရှိနေပါသည်။')
                 ->withErrors(['room_id' => 'ရွေးထားသော ရက်အတွင်း ဤအခန်း booking ရှိနေပါသည်။']);
         }
 
-        $booking = DB::transaction(function () use ($validated) {
+        $booking = DB::transaction(function () use ($validated, $checkIn, $checkOut) {
             $room = Room::with('roomType')->findOrFail($validated['room_id']);
 
             $nights = max(
                 1,
-                Carbon::parse($validated['check_in_date'])->diffInDays(Carbon::parse($validated['check_out_date']))
+                Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut))
             );
 
-            $roomCharge = $nights * (float) $room->roomType->base_price;
+            $basePrice = (float) ($room->roomType?->base_price ?? 0);
+            $roomCharge = $nights * $basePrice;
 
             $createdBooking = Booking::create([
                 'room_id' => $room->id,
                 'guest_id' => $validated['guest_id'],
-                'check_in_date' => $validated['check_in_date'],
-                'check_out_date' => $validated['check_out_date'],
+                'check_in_date' => $checkIn,
+                'check_out_date' => $checkOut,
                 'status' => 'reserved',
             ]);
 
@@ -99,6 +104,12 @@ class BookingController extends Controller
     public function checkIn(Booking $booking): RedirectResponse|JsonResponse
     {
         if ($booking->status !== 'reserved') {
+            if (request()->wantsJson()) {
+                return response()->json([
+                    'message' => 'Only reserved bookings can be checked in.',
+                ], 422);
+            }
+
             return back()->with('error', 'Reserved အခြေအနေရှိ booking များကိုသာ Check-in လုပ်နိုင်ပါသည်။');
         }
 
@@ -113,12 +124,25 @@ class BookingController extends Controller
             ]);
         });
 
+        if (request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Guest checked in successfully.',
+                'data' => $booking->fresh(['room.roomType', 'guest', 'invoice']),
+            ]);
+        }
+
         return back()->with('success', 'Guest Check-in ဝင်ပြီးပါပြီ၊ Room status ကို occupied ပြောင်းလဲထားပါသည်။');
     }
 
     public function checkOut(Booking $booking): RedirectResponse|JsonResponse
     {
         if ($booking->status !== 'checked_in') {
+            if (request()->wantsJson()) {
+                return response()->json([
+                    'message' => 'Only checked-in bookings can be checked out.',
+                ], 422);
+            }
+
             return back()->with('error', 'Checked-in ဝင်ထားသော booking များကိုသာ Check-out လုပ်နိုင်ပါသည်။');
         }
 
@@ -132,6 +156,13 @@ class BookingController extends Controller
                 'status' => 'cleaning',
             ]);
         });
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Guest checked out successfully.',
+                'data' => $booking->fresh(['room.roomType', 'guest', 'invoice']),
+            ]);
+        }
 
         return back()->with('success', 'Guest Check-out ထွက်ပြီးပါပြီ၊ Room status ကို cleaning ပြောင်းလဲထားပါသည်။');
     }
@@ -154,6 +185,13 @@ class BookingController extends Controller
             'total_amount' => $totalAmount,
             'payment_status' => $validated['payment_status'],
         ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Invoice updated successfully.',
+                'data' => $invoice->fresh(),
+            ]);
+        }
 
         return back()->with('success', 'Invoice payment status ကို update လုပ်ပြီးပါပြီ။');
     }
