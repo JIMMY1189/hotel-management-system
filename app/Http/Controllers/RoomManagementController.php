@@ -54,4 +54,44 @@ class RoomManagementController extends Controller
 
         return redirect()->route('admin.rooms.index')->with('success', "Room {$validated['room_number']} added.");
     }
+
+    public function updateRoom(Request $request, Room $room)
+{
+    $validated = $request->validate([
+        'room_number' => ['required', 'string', 'max:30', 'unique:rooms,room_number,' . $room->id],
+        'room_type_id' => ['required', 'exists:room_types,id'],
+        'floor' => ['nullable', 'string', 'max:30'],
+        'status' => ['required', 'in:available,occupied,cleaning,maintenance'],
+    ]);
+
+    $room->update($validated);
+
+    return redirect()->route('admin.rooms.index')->with('success', "Room {$room->room_number} updated.");
+}
+
+public function destroyRoom(Room $room)
+{
+    $hasActiveBooking = $room->bookings()
+        ->whereIn('status', ['reserved', 'checked_in'])
+        ->exists();
+
+    if ($hasActiveBooking) {
+        return back()->with('error', "Room {$room->room_number} has active bookings and cannot be deleted.");
+    }
+
+    $room->delete();
+
+    return redirect()->route('admin.rooms.index')->with('success', "Room {$room->room_number} deleted.");
+}
+
+public function destroyRoomType(RoomType $roomType)
+{
+    if ($roomType->rooms()->exists()) {
+        return back()->with('error', "{$roomType->name} still has rooms assigned and cannot be deleted.");
+    }
+
+    $roomType->delete();
+
+    return redirect()->route('admin.rooms.index')->with('success', "{$roomType->name} deleted.");
+}
 }

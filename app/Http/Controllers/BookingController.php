@@ -14,16 +14,27 @@ use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $bookings = Booking::with(['room.roomType', 'guest', 'invoice'])
-            ->latest()
-            ->get();
+        $query = Booking::with(['room.roomType', 'guest', 'invoice'])->latest();
 
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim();
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('guest', fn ($g) => $g->where('full_name', 'like', "%{$search}%"))
+                  ->orWhereHas('room', fn ($r) => $r->where('room_number', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($request->filled('status') && in_array($request->string('status'), ['reserved', 'checked_in', 'checked_out', 'cancelled'], true)) {
+            $query->where('status', $request->string('status'));
+        }
+
+        $bookings = $query->get();
         $rooms = Room::with('roomType')->orderBy('room_number')->get();
         $guests = Guest::orderBy('full_name')->get();
 
-        if (request()->wantsJson()) {
+        if ($request->wantsJson()) {
             return response()->json(['data' => $bookings]);
         }
 
@@ -165,6 +176,40 @@ class BookingController extends Controller
         }
 
         return back()->with('success', 'Guest Check-out ထွက်ပြီးပါပြီ၊ Room status ကို cleaning ပြောင်းလဲထားပါသည်။');
+    }
+
+    public function cancel(Booking $booking): RedirectResponse|JsonResponse
+    {
+        if (in_array($booking->status, ['checked_out', 'cancelled'], true)) {
+            if (request()->wantsJson()) {
+                return response()->json([
+                    'message' => 'This booking cannot be cancelled.',
+                ], 422);
+            }
+
+            return back()->with('error', 'ဤ booking ကို cancel လုပ်၍ မရနိုင်ပါ။');
+        }
+
+        DB::transaction(function () use ($booking) {
+            $wasCheckedIn = $booking->status === 'checked_in';
+
+            $booking->update([
+                'status' => 'cancelled',
+            ]);
+
+            if ($wasCheckedIn && $booking->room) {
+                $booking->room->update(['status' => 'cleaning']);
+            }
+        });
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'message' => 'Booking cancelled successfully.',
+                'data' => $booking->fresh(['room.roomType', 'guest', 'invoice']),
+            ]);
+        }
+
+        return back()->with('success', 'Booking ကို cancel လုပ်ပြီးပါပြီ။');
     }
 
     public function payInvoice(Request $request, Invoice $invoice): RedirectResponse|JsonResponse

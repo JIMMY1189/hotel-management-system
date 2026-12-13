@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
         Route::post('/bookings/{booking}/check-in', [BookingController::class, 'checkIn'])->name('bookings.checkin');
         Route::post('/bookings/{booking}/check-out', [BookingController::class, 'checkOut'])->name('bookings.checkout');
+        Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::patch('/invoices/{invoice}/pay', [BookingController::class, 'payInvoice'])->name('invoices.pay');
     });
 
@@ -47,6 +48,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/room-types', [RoomManagementController::class, 'storeRoomType'])->name('admin.room-types.store');
         Route::patch('/admin/room-types/{roomType}', [RoomManagementController::class, 'updateRoomTypePrice'])->name('admin.room-types.update');
         Route::post('/admin/rooms', [RoomManagementController::class, 'storeRoom'])->name('admin.rooms.store');
+        Route::patch('/admin/rooms/{room}', [RoomManagementController::class, 'updateRoom'])->name('admin.rooms.update');
+        Route::delete('/admin/rooms/{room}', [RoomManagementController::class, 'destroyRoom'])->name('admin.rooms.destroy');
+        Route::delete('/admin/room-types/{roomType}', [RoomManagementController::class, 'destroyRoomType'])->name('admin.room-types.destroy');
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
