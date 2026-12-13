@@ -41,12 +41,12 @@
                             </span>
                         </td>
                         <td class="p-3.5">
-                            @if ($room->status === 'cleaning')
+                            @if ($room->status === 'cleaning' && in_array(auth()->user()?->role, ['admin', 'housekeeping'], true))
                                 <form action="{{ route('rooms.available', $room) }}" method="POST">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-medium">
-                                        Mark Available
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-medium">
+                                        Mark as Available
                                     </button>
                                 </form>
                             @else

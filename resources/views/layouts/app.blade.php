@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Hotel Management System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex">
+    @php
+        $user = auth()->user();
+        $role = $user?->role;
+    @endphp
+
     {{-- Left Sidebar --}}
     <aside class="w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0 min-h-screen">
         <div class="px-6 py-5 border-b border-slate-800">
@@ -19,29 +25,49 @@
                 Main Menu
             </div>
 
+            {{-- All authenticated staff can view Rooms Overview --}}
             <a href="{{ route('rooms.index') }}"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('rooms.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
                 <span>Rooms Overview</span>
             </a>
 
-            <a href="{{ route('guests.index') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('guests.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
-                <span>Guests</span>
-            </a>
+            {{-- Admin & Receptionist menus --}}
+            @if (in_array($role, ['admin', 'receptionist'], true))
+                <a href="{{ route('guests.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('guests.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>Guests</span>
+                </a>
 
-            <a href="{{ route('bookings.index') }}#create-booking"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-slate-800 hover:text-white">
-                <span>+ New Booking</span>
-            </a>
+                <a href="{{ route('bookings.index') }}#create-booking"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-slate-800 hover:text-white">
+                    <span>+ New Booking</span>
+                </a>
 
-            <a href="{{ route('bookings.index') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('bookings.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
-                <span>View Bookings & Billing</span>
-            </a>
+                <a href="{{ route('bookings.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('bookings.*') ? 'bg-sky-600 text-white font-semibold' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>View Bookings & Billing</span>
+                </a>
+            @endif
         </nav>
 
-        <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
-            Logged in as Front Desk
+        {{-- Logged-in Staff Info & Logout --}}
+        <div class="p-4 border-t border-slate-800 space-y-3 text-xs">
+            @if ($user)
+                <div>
+                    <div class="text-white font-medium truncate">{{ $user->name }}</div>
+                    <div class="mt-1 inline-block px-2 py-0.5 rounded bg-slate-800 text-sky-300 uppercase tracking-wider text-[11px] font-semibold">
+                        {{ $role ?? 'staff' }}
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="w-full text-left px-3 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white font-medium transition">
+                        Log Out
+                    </button>
+                </form>
+            @endif
         </div>
     </aside>
 
